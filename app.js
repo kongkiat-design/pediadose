@@ -11,11 +11,11 @@ const vol=v=>v<1?+v.toFixed(2):+v.toFixed(1),rg=(l,h)=>l==h?`${l}`:`${l}–${h}`
 const by=id=>D.find(r=>r.id==id);
 const gen=r=>{const m=r.d.match(/^[A-Za-z][A-Za-z0-9.,:+() -]*/);return m?m[0].replace(/ (IV drip|IV|IM|SC|1:1,000)\s*$/,'').trim():r.d.startsWith('ธาตุเหล็ก')?'ธาตุเหล็ก':r.d};
 const G={};D.forEach(r=>(G[gen(r)]??=[]).push(r));
-const route=r=>{const t=r.d+' '+r.i;return/IM หรือพ่นจมูก/.test(t)?'IM หรือพ่นจมูก':/IV\/IM/.test(t)?'IV หรือ IM':/สวนทวาร/.test(t)?'สวนทวารหนัก':/กระพุ้งแก้ม/.test(t)?'กระพุ้งแก้ม':/พ่นฝอยละออง/.test(t)?'พ่นฝอยละออง':/\bSC\b/.test(t)?'SC':/^IM\b/.test(r.i)?'IM':/\bIV\b/.test(r.d)||/^IV\b/.test(r.i)||r.id=='epid'?'IV':'กิน'};
+const route=r=>{const t=r.d+' '+r.i;return/^น้ำเกลือ.*จมูก/.test(r.d)?'ทางจมูก':/IM หรือพ่นจมูก/.test(t)?'IM หรือพ่นจมูก':/IV\/IM/.test(t)?'IV หรือ IM':/สวนทวาร/.test(t)?'สวนทวารหนัก':/กระพุ้งแก้ม/.test(t)?'กระพุ้งแก้ม':/พ่นฝอยละออง/.test(t)?'พ่นฝอยละออง':/\bSC\b/.test(t)?'SC':/^IM\b/.test(r.i)?'IM':/\bIV\b/.test(r.d)||/^IV\b/.test(r.i)||r.id=='epid'?'IV':'กิน'};
 // หมวดตามอาการหรือฤทธิ์ยา [ชื่อ, ไอคอน, รายการยา] ยาหนึ่งรายการอยู่ได้หลายหมวด รายการที่ไม่ระบุไว้คือยาปฏิชีวนะ
-const SY=[['ลดไข้ แก้ปวด','temp','para ibu'],['ลดน้ำมูก คัดจมูก','drop','act pse cpo'],['แก้แพ้ แก้คัน','shield','cpo cet cew lor des fex hyd ket dph cpm'],['แก้ไอ ละลายเสมหะ','lung','brh gg nac sci dph'],['ขยายหลอดลม แก้หอบ','lung','sal ipr sas pct ter mgs'],
+const SY=[['ลดไข้ แก้ปวด','temp','para ibu'],['ลดน้ำมูก คัดจมูก','drop','nsd nsi act pse cpo'],['แก้แพ้ แก้คัน','shield','cpo cet cew lor des fex hyd ket dph cpm'],['แก้ไอ ละลายเสมหะ','lung','brh gg nac sci dph'],['ขยายหลอดลม แก้หอบ','lung','sal ipr sas pct ter mgs'],
  ['สเตียรอยด์ ลดอักเสบ','pill','prd dxa crp bud mps hcs pra hca mpa'],['แก้คลื่นไส้ อาเจียน','drop','dom'],['แก้ท้องเสีย ทดแทนน้ำ','drop','orl orm ors zn kao'],['แก้ท้องอืด ปวดท้อง ลดกรด','drop','sim car hyo alu moa'],['ยาระบาย แก้ท้องผูก','drop','mom'],
- ['ยาปฏิชีวนะ ชนิดกิน','pill',''],['ยาปฏิชีวนะ ชนิดฉีด','flask',''],['ยาต้านไวรัส','shield','ose acv acw'],['ถ่ายพยาธิ ฆ่าเชื้อรา','pill','mbp mbr nys'],['หยุดชัก กันชัก','bolt','dziv dzpr mzim mzbu lev phy phb vpi vpm'],['แพ้รุนแรงและฉุกเฉิน','warn','epi epid bolus cpm hca mpa pra glu d25'],['ธาตุเหล็ก วิตามิน','pill','fep fem fes mvt']].map(([n,i,l])=>({n,i,l:l?l.split(' '):[]}));
+ ['ยาปฏิชีวนะ ชนิดกิน','pill',''],['ยาปฏิชีวนะ ชนิดฉีด','flask',''],['ยาต้านไวรัส','shield','ose acv acw'],['ถ่ายพยาธิ ฆ่าเชื้อรา','pill','mbp mbr nys'],['หยุดชัก กันชัก','bolt','dziv dzpr mzim mzbu lev phy phb vpi vpm'],['แพ้รุนแรงและฉุกเฉิน','warn','epi epid bolus cpm hca mpa pra glu d25'],['ธาตุเหล็ก วิตามิน','pill','fep fem fes mvt']].map(([n,i,l])=>({n,i,l:l?l.split(' ').filter(by):[]}));
 {const u=new Set(SY.flatMap(g=>g.l));D.forEach(r=>u.has(r.id)||SY.find(g=>g.n==(route(r)=='กิน'?'ยาปฏิชีวนะ ชนิดกิน':'ยาปฏิชีวนะ ชนิดฉีด')).l.push(r.id))}
 const sy=r=>SY.filter(g=>g.l.includes(r.id)),icon=r=>ico(sy(r)[0].i),ind=r=>r.id=='cpm'?r.i+' ในการแพ้รุนแรง':r.i;
 const pt=()=>{const y=$('yr').value,m=$('mo').value,w=+$('wt').value,a=(+y||0)*12+(+m||0);let e='';
@@ -54,17 +54,30 @@ function dose(r,p){if(p.e)return`<span class="sub"><b>${per(r)}</b></span>`;
     h+=`<span class="sub">${fq(r,z.n)}${c.cap?' · <b>ถึงเพดานขนาดยา</b>':''}</span>`}
   return h+(bad?`<span class="pl d">${bad[1]}</span>`:fl[0]?`<span class="pl">${fl[0][1]}</span>`:'')}
 const star=r=>`<button type="button" class="fv" data-fv="${r.id}" aria-pressed="${fav.has(r.id)}" aria-label="รายการโปรด ${r.d} ${r.i}">${ico('star')}</button>`;
-const row=(r,p)=>`<div class="row"><button type="button" class="go" data-id="${r.id}"><span class="ic">${icon(r)}</span><span class="nm">${r.d}<small>${ind(r)}</small></span><span class="ds">${dose(r,p)}</span></button>${star(r)}</div>`;
+const row=(r,p,x='',off)=>`<div class="row"><button type="button" class="go" data-id="${r.id}"><span class="ic">${icon(r)}</span><span class="nm">${r.d}<small>${ind(r)}</small></span><span class="ds">${off?'':dose(r,p)}${x}</span></button>${star(r)}</div>`;
 const none=(i,t)=>`<div class="none">${ico(i)}<p>${t}</p></div>`;
 // ชื่อย่อและชื่อพ้องสำหรับค้นหาเท่านั้น ตัวย่อเดียวกันใส่ได้หลายยาแล้วแสดงทุกตัว เทียบจากต้นคำโดยไม่สนช่องว่าง จุด ขีด
-const AB=Object.fromEntries(Object.entries({
+const NS='nss saline ns normalsaline',AB=Object.fromEntries(Object.entries({
  'Paracetamol':'pcm apap acetaminophen พารา','Ibuprofen':'ibu','Epinephrine':'epi adrenaline adr','Chlorpheniramine':'cpm ctm','Hydrocortisone':'hc','Methylprednisolone':'mp ivmp','Prednisolone':'pred psl','Dexamethasone':'dexa dxm','Budesonide':'bud',
  'Diazepam':'dzp','Midazolam':'mdz','Levetiracetam':'lev lvt','Phenytoin':'pht dph','Phenobarbital':'pb phb','Sodium valproate':'vpa valproic','D25W':'25%glucose dextrose','Salbutamol':'sal sbt albuterol','Ipratropium':'ipra','Magnesium sulfate':'mgso4','Terbutaline':'terbu',
  'Amoxicillin':'amox amoxy amx','Amoxicillin-clavulanate':'amoxiclav amoxyclav coamoxiclav amc','Ampicillin':'ampi amp','Penicillin G':'peng pgs','Penicillin V':'penv','Cloxacillin':'cloxa','Dicloxacillin':'dicloxa','Cefdinir':'cdr','Cefditoren':'cdn','Cephalexin':'lex cefalexin','Cefaclor':'cec','Cefixime':'cfm','Ceftriaxone':'cro ctx cef3','Cefotaxime':'ctx',
  'Clindamycin':'clinda cli','Clarithromycin':'clr clari cam','Azithromycin':'azm azi azt','Erythromycin':'ery em','Roxithromycin':'rox','Doxycycline':'doxy','Tetracycline':'tc tcn tetra','Co-trimoxazole':'sxt tmpsmx smxtmp cotri tmp','Ciprofloxacin':'cip cfx','Norfloxacin':'nor nfx','Metronidazole':'mtz mnz metro','Gentamicin':'gm gen genta','Amikacin':'amk ak','Nitrofurantoin':'ntf nft','Acyclovir':'acv aciclovir','Oseltamivir':'otv osv',
  'Cetirizine':'ctz','Loratadine':'lor','Desloratadine':'dcl des','Fexofenadine':'fex','Diphenhydramine':'dph','Hydroxyzine':'hdz','Ketotifen':'keto','Pseudoephedrine':'pse','Pseudoephedrine + triprolidine':'pse','Procaterol':'pct','Guaifenesin (glyceryl guaiacolate)':'gg','Bromhexine':'brom bhx','N-acetylcysteine':'nac acetylcysteine','Mist. Scill. Ammon.':'msa scillammon',
- 'Domperidone':'dom','Hyoscine-N-butylbromide':'hbb buscopan','Simethicone':'sim','Alum milk':'am aluminiumhydroxide','Milk of magnesia':'mom','Mixt. Carminative':'mcarm mistcarminative carminative','Zinc (elemental)':'zn znso4','Mebendazole':'mbz','Nystatin':'nys','ธาตุเหล็ก':'fe feso4 ferrous iron','วิตามินรวม':'mtv mv multivitamin'
+ 'Domperidone':'dom','Hyoscine-N-butylbromide':'hbb buscopan','Simethicone':'sim','Alum milk':'am aluminiumhydroxide','Milk of magnesia':'mom','Mixt. Carminative':'mcarm mistcarminative carminative','Zinc (elemental)':'zn znso4','Mebendazole':'mbz','Nystatin':'nys','ธาตุเหล็ก':'fe feso4 ferrous iron','วิตามินรวม':'mtv mv multivitamin','น้ำเกลือ 0.9% หยดจมูก':NS,'น้ำเกลือ 0.9% ล้างจมูก':NS
 }).map(([k,v])=>[k,v.split(' ')])),nz=s=>s.toLowerCase().replace(/[\s.\-/+]/g,'');
+// ค้นหาชื่อโรค: คำตรงกันทั้งคำแสดงรายการยาของโรคนั้น คำที่ตรงบางส่วนแสดงเป็นปุ่มให้เลือก
+const DX=PD.DX||[],LV=['ไม่พบแหล่งอ้างอิงของการใช้คู่นี้','แหล่งอ้างอิงแนะนำ','ใช้บางกรณี','แหล่งอ้างอิงไม่แนะนำ','ห้ามใช้'],
+ dxs=qn=>{if(qn.length<2)return{e:null,l:[]};const e=DX.find(x=>x.a.some(a=>nz(a)==qn));return{e,l:DX.filter(x=>x!=e&&x.a.some(a=>{const z=nz(a);return/[ก-๙]/.test(qn)?z.includes(qn):z.startsWith(qn)||a.split(' ').some(w=>w.startsWith(qn))}))}},
+ home=r=>r.id=='cpo'?SY.find(g=>g.n.startsWith('แก้แพ้')):sy(r)[0];
+const dxb=l=>l.length?`<div class="dxs"><span>โรคที่ตรงกับคำค้น</span>${l.map(x=>`<button type="button" class="chip" data-dx="${x.a[0]}">${x.n}</button>`).join('')}</div>`:'';
+function dxv(x,p){const no=[],rf=s=>s.length?' <sup>'+s.map(k=>{if(!no.includes(k))no.push(k);return no.indexOf(k)+1}).join(',')+'</sup>':'',g=new Map();
+  const note=(x.g?`<p>${x.g[0]}${rf(x.g[1])}</p>`:'');
+  x.l.flatMap(e=>e.i.map(i=>({r:by(i),e}))).sort((a,b)=>(a.e.v||2.5)-(b.e.v||2.5)).forEach(o=>{const k=home(o.r);g.set(k,[...(g.get(k)||[]),o])});
+  const rows=SY.filter(k=>g.has(k)).map(k=>`<h2 class="gh">${k.n}</h2><div class="list">${g.get(k).map(({r,e})=>{
+    const w=typeof r.w=='function'&&!p.e?U(r.w(p.a,p.w)):'';
+    return row(r,p,`<span class="lv v${e.v}">${LV[e.v]}</span>${e.t?`<span class="sub">${U(e.t)}${rf(e.s)}</span>`:e.s.length?`<span class="sub">อ้างอิง${rf(e.s)}</span>`:''}${w?`<span class="pl">${w}</span>`:''}`,e.v==4)}).join('')}</div>`).join('');
+  const more=x.m?`<p><b>ไม่มีขนาดยาในคลัง:</b> ${x.m[0]}${rf(x.m[1])}</p>`:'';
+  return`<section class="card dx"><h2>${x.n}</h2>${note}${more}<details><summary>แหล่งอ้างอิงของการจับคู่ ${no.length} รายการ</summary><ol>${no.map(k=>`<li>${link(k)}</li>`).join('')}</ol></details></section>${rows}`}
 function draw(){const p=pt(),q=$('s').value.trim().toLowerCase(),qn=nz(q),hit=r=>!q||!!qn&&((AB[gen(r)]||[]).some(a=>a.startsWith(qn))||nz(r.d).includes(qn))||(r.d+ind(r)+C[r.c]+sy(r).map(g=>g.n)).toLowerCase().includes(q),t=st.tab;
   const m=p.e||(p.a<1?'ไม่คำนวณสำหรับทารกอายุต่ำกว่า 1 เดือน':p.odd?'น้ำหนักต่างจากที่คาดตามอายุมาก ตรวจน้ำหนักและหน่วยอีกครั้ง':'');$('pm').textContent=m;$('pm').className=m?'e':'';
   const nf=Object.values(st.f).filter(Boolean).length;$('fc').textContent=nf?`เลือก ${nf}`:'';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',st.f[b.dataset.f]));
@@ -73,9 +86,10 @@ function draw(){const p=pt(),q=$('s').value.trim().toLowerCase(),qn=nz(q),hit=r=
   $('top').hidden=t!='calc';$('bar').hidden=t=='set'||t=='fav';$('ls').hidden=t=='set';$('set').hidden=t!='set';
   const sc=$('ch').scrollLeft;let h='';
   if(t=='calc'){$('ch').innerHTML=['ทั้งหมด',...SY.map(g=>g.n)].map((n,i)=>`<button type="button" class="chip" data-c="${i-1}" aria-pressed="${st.grp==i-1}">${n}</button>`).join('');
-    const dup=new Set();SY.forEach((g,i)=>{if(!q&&st.grp>=0&&st.grp!=i)return;const l=g.l.map(by).filter(r=>hit(r)&&!(q&&dup.has(r.id)));l.forEach(r=>dup.add(r.id));if(l.length)h+=`<h2 class="gh">${g.n}</h2><div class="list">${l.map(r=>row(r,p)).join('')}</div>`})}
+    const{e,l:near}=dxs(qn),dup=new Set(),ok=r=>e?!e.l.some(x=>x.i.includes(r.id))&&((AB[gen(r)]||[]).includes(qn)||nz(r.d).startsWith(qn)):hit(r),any=e||D.some(ok),one=!any&&near.length==1?near[0]:null;
+    h+=dxb(one?[]:near)+(e||one?dxv(e||one,p):'');SY.forEach((g,i)=>{if(!q&&st.grp>=0&&st.grp!=i)return;const l=g.l.map(by).filter(r=>ok(r)&&!(q&&dup.has(r.id)));l.forEach(r=>dup.add(r.id));if(l.length)h+=`<h2 class="gh">${g.n}</h2><div class="list">${l.map(r=>row(r,p)).join('')}</div>`})}
   if(t=='lib'){$('ch').innerHTML=[['','ทุกแหล่ง'],...Object.entries(TG)].map(([k,n])=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${st.src==k}">${n}</button>`).join('');
-    const l=Object.entries(G).map(([g,a])=>[g,a.filter(r=>hit(r)&&(!st.src||r.k==st.src))]).filter(e=>e[1].length).sort((a,b)=>a[0].localeCompare(b[0],'th'));
+    const dl=(dxs(qn).e?.l||[]).filter(x=>x.v==1||x.v==2).flatMap(x=>x.i),l=Object.entries(G).map(([g,a])=>[g,a.filter(r=>(hit(r)||dl.includes(r.id))&&(!st.src||r.k==st.src))]).filter(e=>e[1].length).sort((a,b)=>a[0].localeCompare(b[0],'th'));
     if(l.length)h=`<h2 class="gh">คลังยา ${l.length} ชนิด</h2><div class="list">${l.map(([g,a])=>`<div class="row"><button type="button" class="go" data-g="${g}"><span class="ic">${icon(a[0])}</span><span class="nm">${g}<small>${a.length>1?a.length+' ข้อบ่งใช้หรือรูปแบบ':ind(a[0])}</small></span><span class="ds"><span class="sub">${[...new Set(a.flatMap(r=>sy(r).map(g=>g.n)))].join(', ')}</span></span></button></div>`).join('')}</div>`}
   if(t=='fav'){const l=D.filter(r=>fav.has(r.id));h=l.length?`<h2 class="gh">รายการโปรด</h2>${p.e?`<p class="al">${p.e}ที่หน้าคำนวณ</p><br>`:''}<div class="list">${l.map(r=>row(r,p)).join('')}</div>`:none('star','ยังไม่มีรายการโปรด แตะรูปดาวข้างชื่อยาเพื่อเก็บไว้ที่นี่')}
   if(t=='set')settings();
@@ -145,7 +159,7 @@ $('clr').onclick=()=>{F.concat('s').forEach(i=>$(i).value='');st.f={ren:false,pe
 $('fl').onclick=e=>{const f=e.target.dataset.f;if(f){st.f[f]=!st.f[f];draw()}};
 $('ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!=null){st.grp=+b.dataset.c;$('s').value=''}else st.src=b.dataset.s;draw();
   const y=$('ls').getBoundingClientRect().top+scrollY-$('bar').offsetHeight;if(scrollY>y)scrollTo(0,y)};
-$('ls').onclick=e=>{const f=e.target.closest('[data-fv]'),g=e.target.closest('.go');if(f){const i=f.dataset.fv;fav.has(i)?fav.delete(i):fav.add(i);LS.set('fav',[...fav]);if(st.tab=='fav')draw();else document.querySelectorAll(`[data-fv="${i}"]`).forEach(b=>b.setAttribute('aria-pressed',fav.has(i)))}
+$('ls').onclick=e=>{const x=e.target.closest('[data-dx]');if(x){$('s').value=x.dataset.dx;return draw()}const f=e.target.closest('[data-fv]'),g=e.target.closest('.go');if(f){const i=f.dataset.fv;fav.has(i)?fav.delete(i):fav.add(i);LS.set('fav',[...fav]);if(st.tab=='fav')draw();else document.querySelectorAll(`[data-fv="${i}"]`).forEach(b=>b.setAttribute('aria-pressed',fav.has(i)))}
   else if(g)g.dataset.id?openSheet(gen(by(g.dataset.id)),g.dataset.id):openSheet(g.dataset.g)};
 const go=t=>{st.tab=t;$('s').value='';draw();scrollTo(0,0)};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};

@@ -38,7 +38,17 @@ ka:['KASIC Pediatric Outpatient Treatment Guide (2024)','https://kymdro.org/kasi
 uc:['UCSF Pediatric Dosing Card 2025','https://idmp.ucsf.edu/sites/g/files/tkssra4251/f/wysiwyg/PediDosingCard%202025%20Version_1.pdf'],
 st:['Stanford Children’s Antimicrobial Dosing Quick Reference','https://www.stanfordchildrens.org/content/dam/sch/content-public/pdf/antimicrobial-stewardship-program/antibiogram-and-antimicrobial-dosing-quick-reference.pdf'],
 ql:['Children’s Health Queensland, Paediatric Antibiocard','https://www.childrens.health.qld.gov.au/__data/assets/pdf_file/0037/176878/Antibiocard.pdf'],
-vu:['Vanderbilt Children’s, UTI Practice Guideline (มิถุนายน 2026)','https://www.vumc.org/childrens-quality-safety/sites/default/files/public_files/Urinary-Tract-Infection-Practice-Guideline_06.2026.pdf']};
+vu:['Vanderbilt Children’s, UTI Practice Guideline (มิถุนายน 2026)','https://www.vumc.org/childrens-quality-safety/sites/default/files/public_files/Urinary-Tract-Infection-Practice-Guideline_06.2026.pdf'],
+bc:['คู่มือการใช้ยาอย่างสมเหตุผลในโรคเบื้องต้น บทโรคหวัด (นพ.พิสนธิ์ จงตระกูล)','https://web.bcnpy.ac.th/cdm/images/files/pdf/16-20-feb-58/4.pdf'],
+ac:['American Family Physician, Treatment of the Common Cold (2019)','https://www.aafp.org/pubs/afp/issues/2019/0901/p281.html'],
+nk:['โรงพยาบาลนครธน ศูนย์สุขภาพเด็ก วิธีล้างจมูกในเด็ก (2563)','https://www.nakornthon.com/th/article/nasal-irrigation'],
+rh:['แนวทางเวชปฏิบัติโรคจมูกอักเสบภูมิแพ้ในคนไทย ฉบับปรับปรุง พ.ศ. 2565','https://he02.tci-thaijo.org/index.php/rcotJ/article/view/258260'],
+ph:['สภาเภสัชกรรม แนวทางการดูแลโรคภูมิแพ้ฉบับพัฒนา','https://ccpe.pharmacycouncil.org/showfile.php?file=1428'],
+cb:['กุมารเวชศาสตร์ จุฬาฯ บท Rational Practice for Viral Bronchiolitis','https://ped.md.chula.ac.th/wp-content/uploads/2024/08/CUPA23-EBook-24.pdf'],
+cc:['กุมารเวชศาสตร์ จุฬาฯ บทภาวะท้องผูกในเด็ก','https://ped.md.chula.ac.th/wp-content/uploads/2024/08/CUPA23-EBook-21.pdf'],
+hf:['กุมารเวชศาสตร์ ม.นเรศวร โรคมือเท้าปาก','https://med.nu.ac.th/dpmed/fileKnowledge/384_2022-12-06.pdf'],
+me:['Merck Manual Professional, Febrile Seizures','https://www.merckmanuals.com/professional/pediatrics/neurologic-disorders-in-children/febrile-seizures'],
+sk:['Vanderbilt Children’s, SSTI Practice Guideline (เมษายน 2026)','https://www.vumc.org/childrens-quality-safety/sites/default/files/public_files/SSTI-Peds-CPG_04.2026_FINAL.pdf']};
 const C=['ไข้และปวด','แพ้รุนแรง','ชัก','หืดและครูป','คอ หู ไซนัส','ปอดบวม','ไข้หวัดใหญ่','ท้องร่วง','ทางเดินปัสสาวะ','ติดเชื้อในสมอง','ลมพิษ','หวัดและไอ','ทางเดินอาหาร','ปฏิชีวนะทั่วไป','พยาธิและเชื้อรา','ธาตุเหล็กและวิตามิน'];
 const TG={A:'แนวทางไทย',B:'สถาบันไทย',C:'ต่างประเทศ',D:'ตารางยา รพ.'};
 // ความแรงยา [ป้าย, ปริมาณยาต่อหน่วย, หน่วย]
@@ -166,7 +176,9 @@ const D=[
 {id:'fep',c:15,d:'ธาตุเหล็ก ป้องกัน',i:'คิดจาก elemental iron',t:'day',lo:1,hi:2,n:[1],cy:30,k:'D',s:['at'],m:['ri'],o:FE,w:'ตาราง pyh.moph.go.th ใช้ 2-3 มก./กก./วันสำหรับการเสริม ส่วน RCH จำกัดไม่เกิน 30 มก./วัน '+TH},
 {id:'fem',c:15,d:'ธาตุเหล็ก รักษา',i:'โลหิตจางจากขาดธาตุเหล็กเล็กน้อยถึงปานกลาง',t:'day',lo:3,hi:3,n:[1,2],k:'D',s:['at'],o:FE,w:TH},
 {id:'fes',c:15,d:'ธาตุเหล็ก รักษา',i:'โลหิตจางจากขาดธาตุเหล็กรุนแรง (pyh ใช้กับทุกระดับ)',t:'day',lo:4,hi:6,n:[3,2],wm:30,k:'D',s:['at','py'],o:FE,w:TH},
-{id:'mvt',c:15,d:'วิตามินรวม',i:'ยาน้ำ',t:'fix',u:'cc',st:'ตามฉลาก',x:a=>a<84?[5,5]:[5,10],q:'วันละ 1 ครั้ง',a:[12,216],k:'D',s:['at','py']}
+{id:'mvt',c:15,d:'วิตามินรวม',i:'ยาน้ำ',t:'fix',u:'cc',st:'ตามฉลาก',x:a=>a<84?[5,5]:[5,10],q:'วันละ 1 ครั้ง',a:[12,216],k:'D',s:['at','py']},
+{id:'nsd',c:11,d:'น้ำเกลือ 0.9% หยดจมูก',i:'ทารกและเด็กเล็ก มีน้ำมูกหรือคัดจมูก',t:'fix',u:'หยด/ข้าง',x:()=>[1,2],q:'วันละ 2–3 ครั้ง ก่อนมื้ออาหาร',a:[1,72],k:'B',s:['bc'],w:'หยดขณะเด็กนอนหงาย แล้วดูดน้ำมูกออก เอกสารใช้คำว่าเด็กเล็กโดยไม่ระบุอายุ หน้านี้จำกัดที่ต่ำกว่า 6 ปี ใช้ 0.9% สำหรับจมูกเท่านั้น'},
+{id:'nsi',c:11,d:'น้ำเกลือ 0.9% ล้างจมูก',i:'อายุ 1 ปีขึ้นไป มีน้ำมูกหรือคัดจมูก',t:'fix',u:'มล./ข้าง',x:a=>a<72?[.5,1]:[5,5],q:'ทำซ้ำจนใส อย่างน้อยวันละ 2 ครั้ง',a:[12,216],k:'B',s:['nk'],w:'ปริมาณเท่าที่เด็กทนได้ ล้างก่อนอาหารหรือหลังอาหารอย่างน้อย 2 ชม. ห้ามอุดรูจมูกอีกข้างเพราะเสี่ยงแก้วหูทะลุ น้ำเกลือที่เหลือให้ทิ้ง'}
 ];
 const val=(v,a)=>typeof v=='function'?v(a):v;
 // คืนค่า {lo,hi,n,cap,stop}: ขนาดต่อครั้งหลังใช้เพดาน
