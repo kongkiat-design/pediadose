@@ -2,8 +2,8 @@
 const{D,S,C,TG,val,calc,tsp,oral,VALID}=PD,$=i=>document.getElementById(i),F=['yr','mo','wt'];
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('pediadose-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pediadose-'+k,JSON.stringify(v))}catch{}}};
 // st = ข้อมูลเฉพาะผู้ป่วยและหน้าจอ, fav/dc/theme = ค่าของผู้ใช้ เก็บในเครื่องนี้ ไม่เก็บข้อมูลผู้ป่วย
-let st={tab:'calc',cat:-1,src:'',x:{},f:{ren:false,pen:false,g6:false}},fav=new Set(LS.get('fav',[])),dc=LS.get('conc',{}),theme=LS.get('theme','light'),sheet=null;
-const IC=['temp','warn','bolt','lung','pill','lung','temp','drop','drop','bolt','shield','lung','drop','pill','shield','pill'],ico=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+let st={tab:'calc',grp:-1,src:'',x:{},f:{ren:false,pen:false,g6:false}},fav=new Set(LS.get('fav',[])),dc=LS.get('conc',{}),theme=LS.get('theme','light'),sheet=null;
+const ico=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 // แสดงหน่วยสากล ไม่เปลี่ยนค่า
 const U=s=>String(s??'').replace(/มคก\./g,'mcg').replace(/มก\./g,'mg').replace(/มล\./g,'mL').replace(/กก\./g,'kg').replace(/ยูนิต/g,'units').replace(/\bcc\b/g,'mL');
 const fm=v=>{const m=Math.abs(v);return(+v.toFixed(m<1?3:m<10?2:m<100?1:0)).toLocaleString('en-US',{maximumFractionDigits:3})};
@@ -12,6 +12,12 @@ const by=id=>D.find(r=>r.id==id);
 const gen=r=>{const m=r.d.match(/^[A-Za-z][A-Za-z0-9.,:+() -]*/);return m?m[0].replace(/ (IV drip|IV|IM|SC|1:1,000)\s*$/,'').trim():r.d.startsWith('ธาตุเหล็ก')?'ธาตุเหล็ก':r.d};
 const G={};D.forEach(r=>(G[gen(r)]??=[]).push(r));
 const route=r=>{const t=r.d+' '+r.i;return/IM หรือพ่นจมูก/.test(t)?'IM หรือพ่นจมูก':/IV\/IM/.test(t)?'IV หรือ IM':/สวนทวาร/.test(t)?'สวนทวารหนัก':/กระพุ้งแก้ม/.test(t)?'กระพุ้งแก้ม':/พ่นฝอยละออง/.test(t)?'พ่นฝอยละออง':/\bSC\b/.test(t)?'SC':/^IM\b/.test(r.i)?'IM':/\bIV\b/.test(r.d)||/^IV\b/.test(r.i)||r.id=='epid'?'IV':'กิน'};
+// หมวดตามอาการหรือฤทธิ์ยา [ชื่อ, ไอคอน, รายการยา] ยาหนึ่งรายการอยู่ได้หลายหมวด รายการที่ไม่ระบุไว้คือยาปฏิชีวนะ
+const SY=[['ลดไข้ แก้ปวด','temp','para ibu'],['ลดน้ำมูก คัดจมูก','drop','act pse cpo'],['แก้แพ้ แก้คัน','shield','cpo cet cew lor des fex hyd ket dph cpm'],['แก้ไอ ละลายเสมหะ','lung','brh gg nac sci dph'],['ขยายหลอดลม แก้หอบ','lung','sal ipr sas pct ter mgs'],
+ ['สเตียรอยด์ ลดอักเสบ','pill','prd dxa crp bud mps hcs pra hca mpa'],['แก้คลื่นไส้ อาเจียน','drop','dom'],['แก้ท้องเสีย ทดแทนน้ำ','drop','orl orm ors zn kao'],['แก้ท้องอืด ปวดท้อง ลดกรด','drop','sim car hyo alu moa'],['ยาระบาย แก้ท้องผูก','drop','mom'],
+ ['ยาปฏิชีวนะ ชนิดกิน','pill',''],['ยาปฏิชีวนะ ชนิดฉีด','flask',''],['ยาต้านไวรัส','shield','ose acv acw'],['ถ่ายพยาธิ ฆ่าเชื้อรา','pill','mbp mbr nys'],['หยุดชัก กันชัก','bolt','dziv dzpr mzim mzbu lev phy phb vpi vpm'],['แพ้รุนแรงและฉุกเฉิน','warn','epi epid bolus cpm hca mpa pra glu d25'],['ธาตุเหล็ก วิตามิน','pill','fep fem fes mvt']].map(([n,i,l])=>({n,i,l:l?l.split(' '):[]}));
+{const u=new Set(SY.flatMap(g=>g.l));D.forEach(r=>u.has(r.id)||SY.find(g=>g.n==(route(r)=='กิน'?'ยาปฏิชีวนะ ชนิดกิน':'ยาปฏิชีวนะ ชนิดฉีด')).l.push(r.id))}
+const sy=r=>SY.filter(g=>g.l.includes(r.id)),icon=r=>ico(sy(r)[0].i),ind=r=>r.id=='cpm'?r.i+' ในการแพ้รุนแรง':r.i;
 const pt=()=>{const y=$('yr').value,m=$('mo').value,w=+$('wt').value,a=(+y||0)*12+(+m||0);let e='';
   if(y===''&&m===''&&!w)e='กรอกอายุและน้ำหนักเพื่อคำนวณ';else if(y===''&&m==='')e='ยังไม่ได้กรอกอายุ';else if(!w)e='ยังไม่ได้กรอกน้ำหนัก';
   else if(+y<0||+m<0||+m>11||a>=216||y%1||m%1)e='ตรวจอายุอีกครั้ง รองรับอายุต่ำกว่า 18 ปี และช่องเดือนใส่ได้ 0-11';
@@ -48,20 +54,20 @@ function dose(r,p){if(p.e)return`<span class="sub"><b>${per(r)}</b></span>`;
     h+=`<span class="sub">${fq(r,z.n)}${c.cap?' · <b>ถึงเพดานขนาดยา</b>':''}</span>`}
   return h+(bad?`<span class="pl d">${bad[1]}</span>`:fl[0]?`<span class="pl">${fl[0][1]}</span>`:'')}
 const star=r=>`<button type="button" class="fv" data-fv="${r.id}" aria-pressed="${fav.has(r.id)}" aria-label="รายการโปรด ${r.d} ${r.i}">${ico('star')}</button>`;
-const row=(r,p)=>`<div class="row"><button type="button" class="go" data-id="${r.id}"><span class="ic">${ico(IC[r.c])}</span><span class="nm">${r.d}<small>${r.i}</small></span><span class="ds">${dose(r,p)}</span></button>${star(r)}</div>`;
+const row=(r,p)=>`<div class="row"><button type="button" class="go" data-id="${r.id}"><span class="ic">${icon(r)}</span><span class="nm">${r.d}<small>${ind(r)}</small></span><span class="ds">${dose(r,p)}</span></button>${star(r)}</div>`;
 const none=(i,t)=>`<div class="none">${ico(i)}<p>${t}</p></div>`;
-function draw(){const p=pt(),q=$('s').value.trim().toLowerCase(),hit=r=>!q||(r.d+r.i+C[r.c]).toLowerCase().includes(q),t=st.tab;
+function draw(){const p=pt(),q=$('s').value.trim().toLowerCase(),hit=r=>!q||(r.d+ind(r)+C[r.c]+sy(r).map(g=>g.n)).toLowerCase().includes(q),t=st.tab;
   const m=p.e||(p.a<1?'ไม่คำนวณสำหรับทารกอายุต่ำกว่า 1 เดือน':p.odd?'น้ำหนักต่างจากที่คาดตามอายุมาก ตรวจน้ำหนักและหน่วยอีกครั้ง':'');$('pm').textContent=m;$('pm').className=m?'e':'';
   const nf=Object.values(st.f).filter(Boolean).length;$('fc').textContent=nf?`เลือก ${nf}`:'';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',st.f[b.dataset.f]));
   $('st').textContent=(p.e?'':who(p)+' · ')+'ฉบับร่างรอตรวจสอบทางคลินิก';
   document.querySelectorAll('nav button').forEach(b=>b.dataset.t==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('top').hidden=t!='calc';$('bar').hidden=t=='set'||t=='fav';$('ls').hidden=t=='set';$('set').hidden=t!='set';
   const sc=$('ch').scrollLeft;let h='';
-  if(t=='calc'){$('ch').innerHTML=['ทั้งหมด',...C].map((n,i)=>`<button type="button" class="chip" data-c="${i-1}" aria-pressed="${st.cat==i-1}">${n}</button>`).join('');
-    C.forEach((n,i)=>{if(!q&&st.cat>=0&&st.cat!=i)return;const l=D.filter(r=>r.c==i&&hit(r));if(l.length)h+=`<h2 class="gh">${n}</h2><div class="list">${l.map(r=>row(r,p)).join('')}</div>`})}
+  if(t=='calc'){$('ch').innerHTML=['ทั้งหมด',...SY.map(g=>g.n)].map((n,i)=>`<button type="button" class="chip" data-c="${i-1}" aria-pressed="${st.grp==i-1}">${n}</button>`).join('');
+    const dup=new Set();SY.forEach((g,i)=>{if(!q&&st.grp>=0&&st.grp!=i)return;const l=g.l.map(by).filter(r=>hit(r)&&!(q&&dup.has(r.id)));l.forEach(r=>dup.add(r.id));if(l.length)h+=`<h2 class="gh">${g.n}</h2><div class="list">${l.map(r=>row(r,p)).join('')}</div>`})}
   if(t=='lib'){$('ch').innerHTML=[['','ทุกแหล่ง'],...Object.entries(TG)].map(([k,n])=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${st.src==k}">${n}</button>`).join('');
     const l=Object.entries(G).map(([g,a])=>[g,a.filter(r=>hit(r)&&(!st.src||r.k==st.src))]).filter(e=>e[1].length).sort((a,b)=>a[0].localeCompare(b[0],'th'));
-    if(l.length)h=`<h2 class="gh">คลังยา ${l.length} ชนิด</h2><div class="list">${l.map(([g,a])=>`<div class="row"><button type="button" class="go" data-g="${g}"><span class="ic">${ico(IC[a[0].c])}</span><span class="nm">${g}<small>${a.length>1?a.length+' ข้อบ่งใช้หรือรูปแบบ':a[0].i}</small></span><span class="ds"><span class="sub">${[...new Set(a.map(r=>C[r.c]))].join(', ')}</span></span></button></div>`).join('')}</div>`}
+    if(l.length)h=`<h2 class="gh">คลังยา ${l.length} ชนิด</h2><div class="list">${l.map(([g,a])=>`<div class="row"><button type="button" class="go" data-g="${g}"><span class="ic">${icon(a[0])}</span><span class="nm">${g}<small>${a.length>1?a.length+' ข้อบ่งใช้หรือรูปแบบ':ind(a[0])}</small></span><span class="ds"><span class="sub">${[...new Set(a.flatMap(r=>sy(r).map(g=>g.n)))].join(', ')}</span></span></button></div>`).join('')}</div>`}
   if(t=='fav'){const l=D.filter(r=>fav.has(r.id));h=l.length?`<h2 class="gh">รายการโปรด</h2>${p.e?`<p class="al">${p.e}ที่หน้าคำนวณ</p><br>`:''}<div class="list">${l.map(r=>row(r,p)).join('')}</div>`:none('star','ยังไม่มีรายการโปรด แตะรูปดาวข้างชื่อยาเพื่อเก็บไว้ที่นี่')}
   if(t=='set')settings();
   $('ch').scrollLeft=sc;$('ls').innerHTML=h||none('find','ไม่พบยาหรือโรคที่ค้นหา ในคลังมีเฉพาะยาที่ตรวจพบแหล่งอ้างอิง');strip()}
@@ -94,9 +100,9 @@ function formula(r,p){let l=[`${kind(r)}: <b>${per(r)}</b>`];if(!p.e){const z=ch
 const ac=(i,t,b,o)=>`<details class="ac" data-ac="${i}"${o?' open':''}><summary>${ico(i)}<span>${t}</span><i class="chev"></i></summary><div>${b}</div></details>`;
 const alerts=(r,p)=>r?flags(r).map(f=>`<p class="al ${f[0]}">${f[1]}</p>`).join(''):'';
 function body(){const p=pt(),g=G[sheet.g],r=sheet.id?by(sheet.id):g.length==1?g[0]:null,open=new Set([...document.querySelectorAll('.ac[open]')].map(e=>e.dataset.ac));
-  $('sn').textContent=sheet.g;$('sd').textContent=r?r.i:'เลือกข้อบ่งใช้';$('si').innerHTML=ico(IC[(r||g[0]).c]);
+  $('sn').textContent=sheet.g;$('sd').textContent=r?ind(r):'เลือกข้อบ่งใช้';$('si').innerHTML=icon(r||g[0]);
   let h=`<div class="pb">${p.e?`ผู้ป่วย: ${p.e}`:'ผู้ป่วย '+who(p)}</div>`+alerts(r,p);
-  h+=`<label for="q-r">ข้อบ่งใช้<select id="q-r"${r?'':' class="need"'}${g.length==1?' disabled':''}>${r?'':'<option value="">เลือกข้อบ่งใช้</option>'}${g.map(q=>`<option value="${q.id}"${q==r?' selected':''}>${C[q.c]}: ${q.i}${q.d!=sheet.g?` (${q.d.replace(sheet.g,'').trim()||q.d})`:''}</option>`).join('')}</select></label>`;
+  h+=`<label for="q-r">ข้อบ่งใช้<select id="q-r"${r?'':' class="need"'}${g.length==1?' disabled':''}>${r?'':'<option value="">เลือกข้อบ่งใช้</option>'}${g.map(q=>`<option value="${q.id}"${q==r?' selected':''}>${ind(q)}${q.d!=sheet.g?` (${q.d.replace(sheet.g,'').trim()||q.d})`:''}</option>`).join('')}</select></label>`;
   if(r){const s=sel(r),x=st.x[r.id]||{};
     if(!r.u){h+=`<div><label for="q-o">ความเข้มข้นหรือความแรงของยา<select id="q-o"${s===''&&r.o?' class="need"':''}><option value="">${r.o?'เลือกความเข้มข้น':'ไม่มีในฐานข้อมูล'}</option>${(r.o||[]).map((o,i)=>`<option value="${i}"${s===i?' selected':''}>${U(o[0])}</option>`).join('')}<option value="c"${s=='c'?' selected':''}>กำหนดเอง (mg/mL)</option></select></label>`;
       if(s=='c')h+=`<label for="q-cc" style="margin-top:8px">ความเข้มข้น (mg/mL)<input id="q-cc" type="number" inputmode="decimal" min="0" step="any" value="${x.cc||''}"></label><p class="why">ค่าที่กำหนดเองไม่ได้มาจากฐานข้อมูล ตรวจกับฉลากยาอีกครั้ง</p>`;
@@ -128,9 +134,9 @@ $('sh').addEventListener('close',()=>{sheet=null;draw()});
 F.concat('s').forEach(i=>$(i).addEventListener('input',draw));
 $('clr').onclick=()=>{F.concat('s').forEach(i=>$(i).value='');st.f={ren:false,pen:false,g6:false};st.x={};draw();$('yr').focus()};
 $('fl').onclick=e=>{const f=e.target.dataset.f;if(f){st.f[f]=!st.f[f];draw()}};
-$('ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!=null){st.cat=+b.dataset.c;$('s').value=''}else st.src=b.dataset.s;draw();
+$('ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!=null){st.grp=+b.dataset.c;$('s').value=''}else st.src=b.dataset.s;draw();
   const y=$('ls').getBoundingClientRect().top+scrollY-$('bar').offsetHeight;if(scrollY>y)scrollTo(0,y)};
-$('ls').onclick=e=>{const f=e.target.closest('[data-fv]'),g=e.target.closest('.go');if(f){const i=f.dataset.fv;fav.has(i)?fav.delete(i):fav.add(i);LS.set('fav',[...fav]);if(st.tab=='fav')draw();else f.setAttribute('aria-pressed',fav.has(i))}
+$('ls').onclick=e=>{const f=e.target.closest('[data-fv]'),g=e.target.closest('.go');if(f){const i=f.dataset.fv;fav.has(i)?fav.delete(i):fav.add(i);LS.set('fav',[...fav]);if(st.tab=='fav')draw();else document.querySelectorAll(`[data-fv="${i}"]`).forEach(b=>b.setAttribute('aria-pressed',fav.has(i)))}
   else if(g)g.dataset.id?openSheet(gen(by(g.dataset.id)),g.dataset.id):openSheet(g.dataset.g)};
 const go=t=>{st.tab=t;$('s').value='';draw();scrollTo(0,0)};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
@@ -140,6 +146,6 @@ const paint=()=>{const e=document.documentElement,s=theme=='auto'?e.dataset.them
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=s=='dark'||s!='light'&&matchMedia('(prefers-color-scheme:dark)').matches?'#101719':'#F3F5F7'};
 let seen=true;function strip(){$('strip').hidden=st.tab=='calc'&&seen}
 new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;strip()},{rootMargin:'0px 0px -70px'}).observe($('vw'));
-globalThis.PDX={gen,route,why,order,G};
+globalThis.PDX={gen,route,why,order,G,SY};
 paint();draw();
 }
