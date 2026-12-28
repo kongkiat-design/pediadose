@@ -56,7 +56,16 @@ function dose(r,p){if(p.e)return`<span class="sub"><b>${per(r)}</b></span>`;
 const star=r=>`<button type="button" class="fv" data-fv="${r.id}" aria-pressed="${fav.has(r.id)}" aria-label="รายการโปรด ${r.d} ${r.i}">${ico('star')}</button>`;
 const row=(r,p)=>`<div class="row"><button type="button" class="go" data-id="${r.id}"><span class="ic">${icon(r)}</span><span class="nm">${r.d}<small>${ind(r)}</small></span><span class="ds">${dose(r,p)}</span></button>${star(r)}</div>`;
 const none=(i,t)=>`<div class="none">${ico(i)}<p>${t}</p></div>`;
-function draw(){const p=pt(),q=$('s').value.trim().toLowerCase(),hit=r=>!q||(r.d+ind(r)+C[r.c]+sy(r).map(g=>g.n)).toLowerCase().includes(q),t=st.tab;
+// ชื่อย่อและชื่อพ้องสำหรับค้นหาเท่านั้น ตัวย่อเดียวกันใส่ได้หลายยาแล้วแสดงทุกตัว เทียบจากต้นคำโดยไม่สนช่องว่าง จุด ขีด
+const AB=Object.fromEntries(Object.entries({
+ 'Paracetamol':'pcm apap acetaminophen พารา','Ibuprofen':'ibu','Epinephrine':'epi adrenaline adr','Chlorpheniramine':'cpm ctm','Hydrocortisone':'hc','Methylprednisolone':'mp ivmp','Prednisolone':'pred psl','Dexamethasone':'dexa dxm','Budesonide':'bud',
+ 'Diazepam':'dzp','Midazolam':'mdz','Levetiracetam':'lev lvt','Phenytoin':'pht dph','Phenobarbital':'pb phb','Sodium valproate':'vpa valproic','D25W':'25%glucose dextrose','Salbutamol':'sal sbt albuterol','Ipratropium':'ipra','Magnesium sulfate':'mgso4','Terbutaline':'terbu',
+ 'Amoxicillin':'amox amoxy amx','Amoxicillin-clavulanate':'amoxiclav amoxyclav coamoxiclav amc','Ampicillin':'ampi amp','Penicillin G':'peng pgs','Penicillin V':'penv','Cloxacillin':'cloxa','Dicloxacillin':'dicloxa','Cefdinir':'cdr','Cefditoren':'cdn','Cephalexin':'lex cefalexin','Cefaclor':'cec','Cefixime':'cfm','Ceftriaxone':'cro ctx cef3','Cefotaxime':'ctx',
+ 'Clindamycin':'clinda cli','Clarithromycin':'clr clari cam','Azithromycin':'azm azi azt','Erythromycin':'ery em','Roxithromycin':'rox','Doxycycline':'doxy','Tetracycline':'tc tcn tetra','Co-trimoxazole':'sxt tmpsmx smxtmp cotri tmp','Ciprofloxacin':'cip cfx','Norfloxacin':'nor nfx','Metronidazole':'mtz mnz metro','Gentamicin':'gm gen genta','Amikacin':'amk ak','Nitrofurantoin':'ntf nft','Acyclovir':'acv aciclovir','Oseltamivir':'otv osv',
+ 'Cetirizine':'ctz','Loratadine':'lor','Desloratadine':'dcl des','Fexofenadine':'fex','Diphenhydramine':'dph','Hydroxyzine':'hdz','Ketotifen':'keto','Pseudoephedrine':'pse','Pseudoephedrine + triprolidine':'pse','Procaterol':'pct','Guaifenesin (glyceryl guaiacolate)':'gg','Bromhexine':'brom bhx','N-acetylcysteine':'nac acetylcysteine','Mist. Scill. Ammon.':'msa scillammon',
+ 'Domperidone':'dom','Hyoscine-N-butylbromide':'hbb buscopan','Simethicone':'sim','Alum milk':'am aluminiumhydroxide','Milk of magnesia':'mom','Mixt. Carminative':'mcarm mistcarminative carminative','Zinc (elemental)':'zn znso4','Mebendazole':'mbz','Nystatin':'nys','ธาตุเหล็ก':'fe feso4 ferrous iron','วิตามินรวม':'mtv mv multivitamin'
+}).map(([k,v])=>[k,v.split(' ')])),nz=s=>s.toLowerCase().replace(/[\s.\-/+]/g,'');
+function draw(){const p=pt(),q=$('s').value.trim().toLowerCase(),qn=nz(q),hit=r=>!q||!!qn&&((AB[gen(r)]||[]).some(a=>a.startsWith(qn))||nz(r.d).includes(qn))||(r.d+ind(r)+C[r.c]+sy(r).map(g=>g.n)).toLowerCase().includes(q),t=st.tab;
   const m=p.e||(p.a<1?'ไม่คำนวณสำหรับทารกอายุต่ำกว่า 1 เดือน':p.odd?'น้ำหนักต่างจากที่คาดตามอายุมาก ตรวจน้ำหนักและหน่วยอีกครั้ง':'');$('pm').textContent=m;$('pm').className=m?'e':'';
   const nf=Object.values(st.f).filter(Boolean).length;$('fc').textContent=nf?`เลือก ${nf}`:'';document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',st.f[b.dataset.f]));
   $('st').textContent=(p.e?'':who(p)+' · ')+'ฉบับร่างรอตรวจสอบทางคลินิก';
@@ -146,6 +155,6 @@ const paint=()=>{const e=document.documentElement,s=theme=='auto'?e.dataset.them
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=s=='dark'||s!='light'&&matchMedia('(prefers-color-scheme:dark)').matches?'#101719':'#F3F5F7'};
 let seen=true;function strip(){$('strip').hidden=st.tab=='calc'&&seen}
 new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;strip()},{rootMargin:'0px 0px -70px'}).observe($('vw'));
-globalThis.PDX={gen,route,why,order,G,SY};
+globalThis.PDX={gen,route,why,order,G,SY,AB};
 paint();draw();
 }
