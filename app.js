@@ -2,7 +2,7 @@
 const{D,S,C,TG,val,calc,tsp,oral,VALID}=PD,$=i=>document.getElementById(i),F=['yr','mo','wt'];
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('pediadose-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pediadose-'+k,JSON.stringify(v))}catch{}}};
 // st = ข้อมูลเฉพาะผู้ป่วยและหน้าจอ, fav/dc/theme = ค่าของผู้ใช้ เก็บในเครื่องนี้ ไม่เก็บข้อมูลผู้ป่วย
-let st={tab:'calc',cat:-1,src:'',x:{},f:{ren:false,pen:false,g6:false}},fav=new Set(LS.get('fav',[])),dc=LS.get('conc',{}),theme=LS.get('theme','auto'),sheet=null;
+let st={tab:'calc',cat:-1,src:'',x:{},f:{ren:false,pen:false,g6:false}},fav=new Set(LS.get('fav',[])),dc=LS.get('conc',{}),theme=LS.get('theme','light'),sheet=null;
 const IC=['temp','warn','bolt','lung','pill','lung','temp','drop','drop','bolt','shield','lung','drop','pill','shield','pill'],ico=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 // แสดงหน่วยสากล ไม่เปลี่ยนค่า
 const U=s=>String(s??'').replace(/มคก\./g,'mcg').replace(/มก\./g,'mg').replace(/มล\./g,'mL').replace(/กก\./g,'kg').replace(/ยูนิต/g,'units').replace(/\bcc\b/g,'mL');
@@ -67,7 +67,7 @@ function draw(){const p=pt(),q=$('s').value.trim().toLowerCase(),hit=r=>!q||(r.d
   $('ch').scrollLeft=sc;$('ls').innerHTML=h||none('find','ไม่พบยาหรือโรคที่ค้นหา ในคลังมีเฉพาะยาที่ตรวจพบแหล่งอ้างอิง');strip()}
 const link=k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${S[k][0]}</a>`;
 function settings(){const d=Object.keys(dc).filter(i=>by(i)?.o?.[dc[i]]);$('set').innerHTML=`<h2 class="gh">ตั้งค่า</h2>
-<section class="card"><h2>ลักษณะหน้าจอ</h2><div class="seg">${[['auto','ตามระบบ'],['light','สว่าง'],['dark','มืด']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${theme==k}">${n}</button>`).join('')}</div></section>
+<section class="card"><h2>ลักษณะหน้าจอ</h2><div class="seg">${[['light','สว่าง'],['dark','มืด'],['auto','ตามระบบ']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${theme==k}">${n}</button>`).join('')}</div></section>
 <section class="card"><h2>ความเข้มข้นประจำของคลินิก</h2>${d.length?d.map(i=>`<div class="it"><span>${by(i).d}<br><small>${by(i).i} · ${U(by(i).o[dc[i]][0])}</small></span><button type="button" data-dc="${i}">ลบ</button></div>`).join(''):'<p>ยังไม่ได้ตั้งไว้ เปิดรายละเอียดยา เลือกความเข้มข้น แล้วเลือก "ใช้ความเข้มข้นนี้ทุกครั้ง"</p>'}</section>
 <section class="card"><h2>สถานะการตรวจสอบทางคลินิก</h2><p>ตรวจแล้ว ${D.filter(r=>VALID[r.id]).length} จาก ${D.length} รายการ รายการที่ยังไม่ตรวจจะคัดลอกคำสั่งยาไม่ได้</p></section>
 <section class="card"><h2>ระดับของแหล่งอ้างอิง</h2><dl><dt>${TG.A}</dt><dd>อ่านจากแนวทางระดับประเทศหรือสมาคมวิชาชีพโดยตรง</dd><dt>${TG.B}</dt><dd>อ่านจากเอกสารของหน่วยงาน โรงพยาบาล หรือมหาวิทยาลัยไทย</dd><dt>${TG.C}</dt><dd>ไม่พบขนาดยาจากแหล่งไทยที่เปิดอ่านได้</dd><dt>${TG.D}</dt><dd>ตารางขนาดยาของโรงพยาบาลสองแห่งซึ่งไม่มีรายการอ้างอิง ควรตรวจกับเอกสารปัจจุบัน</dd></dl></section>
@@ -136,7 +136,8 @@ const go=t=>{st.tab=t;$('s').value='';draw();scrollTo(0,0)};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 $('strip').onclick=()=>{if(st.tab!='calc')go('calc');$('vw').open=true;$('vw').scrollIntoView({block:'center'})};
 $('set').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.th){theme=d.th;LS.set('theme',theme);paint()}if(d.dc){delete dc[d.dc];LS.set('conc',dc)}if('cf'in d){fav.clear();LS.set('fav',[])}draw()};
-const paint=()=>{document.documentElement.style.colorScheme=theme=='auto'?'':theme};
+const paint=()=>{const e=document.documentElement,s=theme=='auto'?e.dataset.theme||'light dark':theme;e.style.colorScheme=s;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=s=='dark'||s!='light'&&matchMedia('(prefers-color-scheme:dark)').matches?'#101719':'#F3F5F7'};
 let seen=true;function strip(){$('strip').hidden=st.tab=='calc'&&seen}
 new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;strip()},{rootMargin:'0px 0px -70px'}).observe($('vw'));
 globalThis.PDX={gen,route,why,order,G};
